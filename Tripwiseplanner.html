@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tripwise Planner - Your Smart Travel Companion</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Updated jsPDF CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #9d85b6;
+            --secondary: #250e2c;
+            --accent: #cc8db3;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4bb543;
+            --warning: #ffcc00;
+            --danger: #dc3545;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--primary);
+            color: var(--secondary);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background-color: var(--secondary);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .logo i {
+            font-size: 2rem;
+            color: var(--accent);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+        }
+        
+        nav a:hover, nav a.active {
+            color: var(--accent);
+            background-color: rgba(204, 141, 179, 0.1);
+        }
+        
+        .page {
+            display: none;
+            flex: 1;
+            padding: 2rem 0;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .hero {
+            padding: 3rem 0;
+            text-align: center;
+            background: linear-gradient(rgba(157, 133, 182, 0.8), rgba(157, 133, 182, 0.9)), url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80') no-repeat center center/cover;
+            color: var(--secondary);
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 2rem;
+        }
+        
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: var(--secondary);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background: var(--accent);
+            color: var(--secondary);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+        }
+        
+        .btn-outline:hover {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .section {
+            padding: 2rem 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+        
+        .section-title p {
+            color: var(--secondary);
+            max-width: 600px;
+            margin: 0 auto;
+            opacity: 0.8;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        
+        .traveler-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .attraction-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .attraction-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .attraction-img {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .attraction-content {
+            padding: 1.5rem;
+        }
+        
+        .attraction-title {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: var(--secondary);
+        }
+        
+        .attraction-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        
+        .tag {
+            display: inline-block;
+            background: var(--light);
+            color: var(--dark);
+            padding: 5px 10px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        
+        .tag-free {
+            background: #e7f7ef;
+            color: var(--success);
+        }
+        
+        .tag-paid {
+            background: #fff2e5;
+            color: #ff7b00;
+        }
+        
+        .itinerary-day {
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--primary);
+            padding-left: 1.5rem;
+        }
+        
+        .day-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+        
+        .activity {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .activity-time {
+            font-weight: 600;
+            color: var(--primary);
+            min-width: 100px;
+        }
+        
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .expense-details {
+            flex-grow: 1;
+        }
+        
+        .expense-amount {
+            font-weight: 600;
+            color: var(--secondary);
+        }
+        
+        .expense-split {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        .currency-converter {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .converter-form {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        
+        .converter-result {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: var(--light);
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: var(--light-gray);
+            border-radius: 4px;
+            margin: 2rem 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 4px;
+            width: 25%;
+            transition: width 0.5s ease;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .trip-summary {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .summary-item {
+            text-align: center;
+            padding: 1rem;
+            background: var(--light);
+            border-radius: 8px;
+        }
+        
+        .summary-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0.5rem 0;
+        }
+        
+        .summary-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .split-details {
+            background: #f9f5ff;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            border-left: 4px solid var(--accent);
+        }
+        
+        .split-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--secondary);
+        }
+        
+        .split-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed #e0e0e0;
+        }
+        
+        .split-item:last-child {
+            border-bottom: none;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        
+        .feature-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+        
+        footer {
+            background: var(--secondary);
+            color: white;
+            padding: 3rem 0 1.5rem;
+            margin-top: auto;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .footer-section h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+            color: var(--accent);
+        }
+        
+        .footer-section ul {
+            list-style: none;
+        }
+        
+        .footer-section li {
+            margin-bottom: 0.8rem;
+        }
+        
+        .footer-section a {
+            color: #adb5bd;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-section a:hover {
+            color: var(--accent);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid #495057;
+            color: #adb5bd;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav ul {
+                gap: 1rem;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .converter-form {
+                flex-direction: column;
+            }
+            
+            .converter-form .form-group {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-route"></i>
+                    <span>Tripwise</span>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="nav-link active" data-page="home">Home</a></li>
+                        <li><a href="#" class="nav-link" data-page="plan">Plan Trip</a></li>
+                        <li><a href="#" class="nav-link" data-page="itinerary">Itinerary</a></li>
+                        <li><a href="#" class="nav-link" data-page="expenses">Expenses</a></li>
+                        <li><a href="#" class="nav-link" data-page="converter">Currency</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Home Page -->
+        <section id="home" class="page active">
+            <div class="hero">
+                <div class="container">
+                    <div class="hero-content">
+                        <h1>Plan Your Perfect Trip</h1>
+                        <p>Create detailed itineraries, split expenses, and convert currencies - all in one place.</p>
+                        <a href="#" class="btn btn-outline start-planning">Start Planning</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="container">
+                <div class="section">
+                    <div class="section-title">
+                        <h2>Why Choose Tripwise?</h2>
+                        <p>All the tools you need for stress-free trip planning</p>
+                    </div>
+                    
+                    <div class="features">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-map-marked-alt"></i>
+                            </div>
+                            <h3 class="feature-title">Smart Itineraries</h3>
+                            <p>Create day-by-day plans with top attractions and activities based on your preferences.</p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <h3 class="feature-title">Expense Splitting</h3>
+                            <p>Easily track shared expenses and see exactly who owes what to whom.</p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-exchange-alt"></i>
+                            </div>
+                            <h3 class="feature-title">Currency Converter</h3>
+                            <p>Convert between currencies with up-to-date exchange rates for accurate budgeting.</p>
+                        </div>
+                        
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-file-pdf"></i>
+                            </div>
+                            <h3 class="feature-title">Export to PDF</h3>
+                            <p>Save and share your complete trip plan with a professional PDF document.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Plan Trip Page -->
+        <section id="plan" class="page">
+            <div class="container">
+                <div class="section">
+                    <div class="section-title">
+                        <h2>Plan Your Trip</h2>
+                        <p>Enter your trip details to generate a personalized itinerary</p>
+                    </div>
+                    
+                    <div class="progress-bar">
+                        <div class="progress" id="progress"></div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-map-marked-alt"></i> Trip Details</h3>
+                        <form id="trip-form">
+                            <div class="form-group">
+                                <label for="destination">Destination</label>
+                                <select id="destination">
+                                    <option value="">Select a destination</option>
+                                    <option value="paris">Paris, France</option>
+                                    <option value="bali">Bali, Indonesia</option>
+                                    <option value="tokyo">Tokyo, Japan</option>
+                                    <option value="newyork">New York, USA</option>
+                                    <option value="rome">Rome, Italy</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="days">Number of Days</label>
+                                <input type="number" id="days" min="1" max="30" placeholder="e.g., 7">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="people">Number of People</label>
+                                <input type="number" id="people" min="1" max="20" placeholder="e.g., 4">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="budget">Budget Type</label>
+                                <select id="budget">
+                                    <option value="">Select budget type</option>
+                                    <option value="budget">Budget</option>
+                                    <option value="midrange">Mid-range</option>
+                                    <option value="luxury">Luxury</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group" id="traveler-names-group" style="display: none;">
+                                <label>Traveler Names</label>
+                                <div class="traveler-inputs" id="traveler-inputs">
+                                    <!-- Dynamic inputs will be added here -->
+                                </div>
+                            </div>
+                            
+                            <button type="button" class="btn" id="generate-plan">Generate Plan</button>
+                        </form>
+                    </div>
+                    
+                    <div class="card hidden" id="attractions-card">
+                        <h3 class="card-title"><i class="fas fa-landmark"></i> Top Attractions</h3>
+                        <div class="grid" id="attractions-grid">
+                            <!-- Attractions will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Itinerary Page -->
+        <section id="itinerary" class="page">
+            <div class="container">
+                <div class="section">
+                    <div class="section-title">
+                        <h2>Your Itinerary</h2>
+                        <p>Your personalized day-by-day trip plan</p>
+                    </div>
+                    
+                    <div class="trip-summary">
+                        <h3>Trip to <span id="summary-destination">Paris</span></h3>
+                        <div class="summary-grid">
+                            <div class="summary-item">
+                                <div class="summary-value" id="summary-days">5</div>
+                                <div class="summary-label">Days</div>
+                            </div>
+                            <div class="summary-item">
+                                <div class="summary-value" id="summary-people">4</div>
+                                <div class="summary-label">Travelers</div>
+                            </div>
+                            <div class="summary-item">
+                                <div class="summary-value" id="summary-budget">Mid-range</div>
+                                <div class="summary-label">Budget</div>
+                            </div>
+                            <div class="summary-item">
+                                <div class="summary-value" id="summary-cost">$2,400</div>
+                                <div class="summary-label">Estimated Cost</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="itinerary-days">
+                        <!-- Itinerary days will be populated here -->
+                    </div>
+                    
+                    <div class="text-center">
+                        <button class="btn" id="export-pdf"><i class="fas fa-file-pdf"></i> Export as PDF</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Expenses Page -->
+        <section id="expenses" class="page">
+            <div class="container">
+                <div class="section">
+                    <div class="section-title">
+                        <h2>Expense Tracker</h2>
+                        <p>Track and split expenses with your travel companions</p>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-receipt"></i> Add Expense</h3>
+                        <form id="expense-form">
+                            <div class="form-group">
+                                <label for="expense-description">Description</label>
+                                <input type="text" id="expense-description" placeholder="e.g., Hotel booking">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="expense-amount">Amount</label>
+                                <input type="number" id="expense-amount" placeholder="e.g., 200">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="expense-currency">Currency</label>
+                                <select id="expense-currency">
+                                    <option value="USD">USD - US Dollar</option>
+                                    <option value="EUR">EUR - Euro</option>
+                                    <option value="GBP">GBP - British Pound</option>
+                                    <option value="JPY">JPY - Japanese Yen</option>
+                                    <option value="INR">INR - Indian Rupee</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="expense-paidby">Paid By</label>
+                                <select id="expense-paidby">
+                                    <!-- Traveler options will be populated here -->
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Split Between</label>
+                                <div id="expense-split">
+                                    <!-- Split options will be populated here -->
+                                </div>
+                            </div>
+                            
+                            <button type="button" class="btn" id="add-expense">Add Expense</button>
+                        </form>
+                    </div>
+                    
+                    <div class="card">
+                        <h3 class="card-title"><i class="fas fa-list-alt"></i> Expense Summary</h3>
+                        <div id="expense-list">
+                            <!-- Expenses will be listed here -->
+                        </div>
+                        <div id="expense-total" style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--light-gray);">
+                            <h4>Total: <span id="total-amount">$0</span></h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Currency Converter Page -->
+        <section id="converter" class="page">
+            <div class="container">
+                <div class="section">
+                    <div class="section-title">
+                        <h2>Currency Converter</h2>
+                        <p>Convert between different currencies for your trip</p>
+                    </div>
+                    
+                    <div class="currency-converter">
+                        <div class="converter-form">
+                            <div class="form-group">
+                                <label for="amount">Amount</label>
+                                <input type="number" id="amount" placeholder="Enter amount" value="100">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="from-currency">From</label>
+                                <select id="from-currency">
+                                    <option value="USD">USD - US Dollar</option>
+                                    <option value="EUR">EUR - Euro</option>
+                                    <option value="GBP">GBP - British Pound</option>
+                                    <option value="JPY">JPY - Japanese Yen</option>
+                                    <option value="INR">INR - Indian Rupee</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="to-currency">To</label>
+                                <select id="to-currency">
+                                    <option value="EUR">EUR - Euro</option>
+                                    <option value="USD">USD - US Dollar</option>
+                                    <option value="GBP">GBP - British Pound</option>
+                                    <option value="JPY">JPY - Japanese Yen</option>
+                                    <option value="INR">INR - Indian Rupee</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <button type="button" class="btn" id="convert-currency">Convert</button>
+                            </div>
+                        </div>
+                        
+                        <div class="converter-result" id="conversion-result">
+                            <!-- Conversion result will be shown here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Tripwise Planner</h3>
+                    <p>Your all-in-one travel planning solution. Create perfect itineraries, manage expenses, and convert currencies with ease.</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#" class="nav-link" data-page="home">Home</a></li>
+                        <li><a href="#" class="nav-link" data-page="plan">Plan Trip</a></li>
+                        <li><a href="#" class="nav-link" data-page="itinerary">Itinerary</a></li>
+                        <li><a href="#" class="nav-link" data-page="expenses">Expenses</a></li>
+                        <li><a href="#" class="nav-link" data-page="converter">Currency Converter</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Contact Us</h3>
+                    <ul>
+                        <li><i class="fas fa-envelope"></i> support@tripwise.com</li>
+                        <li><i class="fas fa-phone"></i> +1 (555) 123-4567</li>
+                        <li><i class="fas fa-map-marker-alt"></i> 123 Travel St, Adventure City</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                &copy; 2023 Tripwise Planner. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mock data for attractions based on destination
+        const attractionsData = {
+            paris: [
+                {
+                    name: "Eiffel Tower",
+                    description: "Iconic iron tower offering city views",
+                    image: "https://images.unsplash.com/photo-1543349689-9a4d426bee8e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                    type: "Landmark",
+                    cost: "Paid",
+                    rating: 4.8,
+                    time: "2-3 hours"
+                },
+                {
+                    name: "Louvre Museum",
+                    description: "World's largest art museum",
+                    image: "https://images.unsplash.com/photo-1597043857358-51180bc2b5b0?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                    type: "Museum",
+                    cost: "Paid",
+                    rating: 4.7,
+                    time: "3-4 hours"
+                },
+                {
+                    name: "Notre-Dame Cathedral",
+                    description: "Medieval Catholic cathedral",
+                    image: "https://images.unsplash.com/photo-1566487241891-57d0cb27b8eb?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                    type: "Religious",
+                    cost: "Free",
+                    rating: 4.6,
+                    time: "1-2 hours"
+                },
+                {
+                    name: "Montmartre",
+                    description: "Historic artistic neighborhood",
+                    image: "https://images.unsplash.com/photo-1511735111819-9a3f7709049c?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                    type: "Neighborhood",
+                    cost: "Free",
+                    rating: 4.5,
+                    time: "2-3 hours"
+                }
+            ],
+            bali: [
+                {
+                    name: "Uluwatu Temple",
+                    description: "Sea temple with stunning cliff views",
+                    image: "https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                    type: "Temple",
+                    cost: "Paid",
+                    rating: 4.7,
+                    time: "2 hours"
+                },
+                {
+                    name: "Tegalalang Rice Terrace",
+                    description: "Beautiful rice paddies with scenic views",
+                    image: "https://images.unsplash.com/photo-1558741969-ee8acddf4c79?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                    type: "Nature",
+                    cost: "Free",
+                    rating: 4.6,
+                    time: "1-2 hours"
+                },
+                {
+                    name: "Sacred Monkey Forest",
+                    description: "Sanctuary with playful monkeys",
+                    image: "https://images.unsplash.com/photo-1580519542036-c47de6196ba5?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                    type: "Nature",
+                    cost: "Paid",
+                    rating: 4.4,
+                    time: "1-2 hours"
+                },
+                {
+                    name: "Mount Batur",
+                    description: "Active volcano with sunrise hikes",
+                    image: "https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                    type: "Adventure",
+                    cost: "Paid",
+                    rating: 4.8,
+                    time: "5-6 hours"
+                }
+            ],
+            tokyo: [
+                {
+                    name: "Senso-ji Temple",
+                    description: "Tokyo's oldest temple",
+                    image: "https://images.unsplash.com/photo-1540959733332-abc0499436c8?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                    type: "Temple",
+                    cost: "Free",
+                    rating: 4.6,
+                    time: "1-2 hours"
+                },
+                {
+                    name: "Tokyo Skytree",
+                    description: "Tallest tower with observation decks",
+                    image: "https://images.unsplash.com/photo-1545569341-9eb8b30979d9?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                    type: "Landmark",
+                    cost: "Paid",
+                    rating: 4.7,
+                    time: "2-3 hours"
+                },
+                {
+                    name: "Shibuya Crossing",
+                    description: "World's busiest pedestrian crossing",
+                    image: "https://images.unsplash.com/photo-1542051841857-5f90071e7989?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                    type: "Landmark",
+                    cost: "Free",
+                    rating: 4.5,
+                    time: "30 minutes"
+                },
+                {
+                    name: "Meiji Shrine",
+                    description: "Shinto shrine dedicated to Emperor Meiji",
+                    image: "https://images.unsplash.com/photo-1598188305730-cb6b0d5b6c0e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+                    type: "Shrine",
+                    cost: "Free",
+                    rating: 4.6,
+                    time: "1-2 hours"
+                }
+            ]
+        };
+
+        // Mock data for itineraries
+        const itineraryData = {
+            paris: [
+                {
+                    day: 1,
+                    activities: [
+                        { time: "09:00 AM", name: "Arrival at CDG Airport", description: "Check into hotel" },
+                        { time: "12:00 PM", name: "Lunch at local bistro", description: "Traditional French cuisine" },
+                        { time: "02:00 PM", name: "Visit Notre-Dame Cathedral", description: "Gothic architecture tour" },
+                        { time: "04:30 PM", name: "Explore Île de la Cité", description: "Historic heart of Paris" },
+                        { time: "07:00 PM", name: "Dinner cruise on Seine", description: "Evening views of illuminated monuments" }
+                    ]
+                },
+                {
+                    day: 2,
+                    activities: [
+                        { time: "09:00 AM", name: "Eiffel Tower visit", description: "Ascend to the top for panoramic views" },
+                        { time: "12:30 PM", name: "Lunch near Champ de Mars", description: "Park-side dining" },
+                        { time: "02:30 PM", name: "Arc de Triomphe", description: "Climb to the observation deck" },
+                        { time: "04:30 PM", name: "Champs-Élysées shopping", description: "Explore luxury boutiques" },
+                        { time: "07:30 PM", name: "Moulin Rouge show", description: "Iconic cabaret performance" }
+                    ]
+                }
+            ],
+            bali: [
+                {
+                    day: 1,
+                    activities: [
+                        { time: "10:00 AM", name: "Arrival at Denpasar Airport", description: "Transfer to Ubud hotel" },
+                        { time: "01:00 PM", name: "Lunch at Warung", description: "Traditional Balinese food" },
+                        { time: "03:00 PM", name: "Visit Ubud Monkey Forest", description: "Explore sacred sanctuary" },
+                        { time: "06:00 PM", name: "Balinese dance performance", description: "Traditional cultural show" },
+                        { time: "08:00 PM", name: "Dinner at resort", description: "Balinese cuisine with rice terrace views" }
+                    ]
+                },
+                {
+                    day: 2,
+                    activities: [
+                        { time: "05:00 AM", name: "Sunrise at Mount Batur", description: "Volcano trekking experience" },
+                        { time: "10:00 AM", name: "Breakfast with view", description: "Enjoy meal overlooking caldera" },
+                        { time: "12:30 PM", name: "Visit Tirta Empul", description: "Holy water temple" },
+                        { time: "03:00 PM", name: "Tegalalang Rice Terrace", description: "Scenic photography and walk" },
+                        { time: "07:00 PM", name: "Cooking class", description: "Learn to prepare Balinese dishes" }
+                    ]
+                }
+            ],
+            tokyo: [
+                {
+                    day: 1,
+                    activities: [
+                        { time: "10:00 AM", name: "Arrival at Narita Airport", description: "Take train to central Tokyo" },
+                        { time: "12:30 PM", name: "Lunch at Ramen shop", description: "Authentic Tokyo ramen" },
+                        { time: "02:30 PM", name: "Senso-ji Temple", description: "Explore Tokyo's oldest temple" },
+                        { time: "05:00 PM", name: "Akihabara electronics district", description: "Explore tech and anime culture" },
+                        { time: "07:30 PM", name: "Dinner in Shinjuku", description: "Experience izakaya dining" }
+                    ]
+                },
+                {
+                    day: 2,
+                    activities: [
+                        { time: "09:00 AM", name: "Tsukiji Outer Market", description: "Fresh seafood and street food" },
+                        { time: "11:00 AM", name: "TeamLab Borderless", description: "Digital art museum" },
+                        { time: "02:00 PM", name: "Imperial Palace East Gardens", description: "Historic gardens and ruins" },
+                        { time: "04:30 PM", name: "Shibuya Crossing", description: "Experience the famous scramble" },
+                        { time: "07:00 PM", name: "Tokyo Skytree", description: "Evening city views from observation deck" }
+                    ]
+                }
+            ]
+        };
+
+        // Mock exchange rates
+        const exchangeRates = {
+            USD: { EUR: 0.85, GBP: 0.73, JPY: 110.25, INR: 74.50 },
+            EUR: { USD: 1.18, GBP: 0.86, JPY: 129.75, INR: 87.65 },
+            GBP: { USD: 1.37, EUR: 1.16, JPY: 151.20, INR: 102.10 },
+            JPY: { USD: 0.0091, EUR: 0.0077, GBP: 0.0066, INR: 0.68 },
+            INR: { USD: 0.013, EUR: 0.011, GBP: 0.0098, JPY: 1.47 }
+        };
+
+        // DOM elements
+        const peopleInput = document.getElementById('people');
+        const travelerNamesGroup = document.getElementById('traveler-names-group');
+        const travelerInputs = document.getElementById('traveler-inputs');
+        const generatePlanBtn = document.getElementById('generate-plan');
+        const attractionsCard = document.getElementById('attractions-card');
+        const attractionsGrid = document.getElementById('attractions-grid');
+        const itineraryDays = document.getElementById('itinerary-days');
+        const expensePaidBy = document.getElementById('expense-paidby');
+        const expenseSplit = document.getElementById('expense-split');
+        const addExpenseBtn = document.getElementById('add-expense');
+        const expenseList = document.getElementById('expense-list');
+        const totalAmount = document.getElementById('total-amount');
+        const convertCurrencyBtn = document.getElementById('convert-currency');
+        const conversionResult = document.getElementById('conversion-result');
+        const exportPdfBtn = document.getElementById('export-pdf');
+        const progressBar = document.getElementById('progress');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const pages = document.querySelectorAll('.page');
+        const startPlanningBtn = document.querySelector('.start-planning');
+
+        // Event listeners
+        peopleInput.addEventListener('input', handlePeopleInput);
+        generatePlanBtn.addEventListener('click', generatePlan);
+        addExpenseBtn.addEventListener('click', addExpense);
+        convertCurrencyBtn.addEventListener('click', convertCurrency);
+        exportPdfBtn.addEventListener('click', exportToPdf);
+        
+        // Navigation
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const pageId = link.getAttribute('data-page');
+                showPage(pageId);
+                
+                // Update active nav link
+                navLinks.forEach(nav => nav.classList.remove('active'));
+                link.classList.add('active');
+            });
+        });
+        
+        startPlanningBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            showPage('plan');
+            
+            // Update active nav link
+            navLinks.forEach(nav => nav.classList.remove('active'));
+            document.querySelector('[data-page="plan"]').classList.add('active');
+        });
+
+        // Show specific page
+        function showPage(pageId) {
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // Handle people input to show traveler name fields
+        function handlePeopleInput() {
+            const numPeople = parseInt(peopleInput.value) || 0;
+            
+            if (numPeople > 0) {
+                travelerNamesGroup.style.display = 'block';
+                travelerInputs.innerHTML = '';
+                
+                for (let i = 1; i <= numPeople; i++) {
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.placeholder = `Traveler ${i} Name`;
+                    input.id = `traveler-${i}`;
+                    travelerInputs.appendChild(input);
+                }
+                
+                // Update progress bar
+                progressBar.style.width = '50%';
+            } else {
+                travelerNamesGroup.style.display = 'none';
+                progressBar.style.width = '25%';
+            }
+        }
+
+        // Generate trip plan based on user inputs
+        function generatePlan() {
+            const destination = document.getElementById('destination').value;
+            const days = document.getElementById('days').value;
+            const people = document.getElementById('people').value;
+            const budget = document.getElementById('budget').value;
+            
+            if (!destination || !days || !people || !budget) {
+                alert('Please fill in all trip details');
+                return;
+            }
+            
+            // Update summary
+            document.getElementById('summary-destination').textContent = 
+                document.getElementById('destination').options[document.getElementById('destination').selectedIndex].text;
+            document.getElementById('summary-days').textContent = days;
+            document.getElementById('summary-people').textContent = people;
+            document.getElementById('summary-budget').textContent = 
+                document.getElementById('budget').options[document.getElementById('budget').selectedIndex].text;
+            
+            // Calculate estimated cost based on destination, days, people and budget
+            const baseCosts = {
+                paris: { budget: 80, midrange: 150, luxury: 300 },
+                bali: { budget: 40, midrange: 80, luxury: 200 },
+                tokyo: { budget: 90, midrange: 180, luxury: 350 }
+            };
+            
+            const costPerDay = baseCosts[destination][budget];
+            const totalCost = costPerDay * days * people;
+            document.getElementById('summary-cost').textContent = `$${totalCost}`;
+            
+            // Show attractions
+            showAttractions(destination);
+            
+            // Generate itinerary
+            generateItinerary(destination, days);
+            
+            // Update expense form with traveler names
+            updateExpenseForm();
+            
+            // Update progress bar
+            progressBar.style.width = '100%';
+            
+            // Navigate to itinerary page
+            showPage('itinerary');
+            navLinks.forEach(nav => nav.classList.remove('active'));
+            document.querySelector('[data-page="itinerary"]').classList.add('active');
+        }
+
+        // Show attractions based on destination
+        function showAttractions(destination) {
+            const attractions = attractionsData[destination] || [];
+            attractionsGrid.innerHTML = '';
+            
+            attractions.forEach(attraction => {
+                const card = document.createElement('div');
+                card.className = 'attraction-card';
+                
+                card.innerHTML = `
+                    <div class="attraction-img" style="background-image: url('${attraction.image}')"></div>
+                    <div class="attraction-content">
+                        <h4 class="attraction-title">${attraction.name}</h4>
+                        <div class="attraction-meta">
+                            <span><i class="fas fa-star"></i> ${attraction.rating}</span>
+                            <span><i class="fas fa-clock"></i> ${attraction.time}</span>
+                        </div>
+                        <p>${attraction.description}</p>
+                        <div style="margin-top: 1rem;">
+                            <span class="tag">${attraction.type}</span>
+                            <span class="tag ${attraction.cost === 'Free' ? 'tag-free' : 'tag-paid'}">${attraction.cost}</span>
+                        </div>
+                    </div>
+                `;
+                
+                attractionsGrid.appendChild(card);
+            });
+            
+            attractionsCard.classList.remove('hidden');
+        }
+
+        // Generate itinerary based on destination and days
+        function generateItinerary(destination, days) {
+            const baseItinerary = itineraryData[destination] || [];
+            itineraryDays.innerHTML = '';
+            
+            for (let i = 1; i <= days; i++) {
+                const dayData = baseItinerary[i-1] || {
+                    day: i,
+                    activities: [
+                        { time: "09:00 AM", name: "Breakfast at hotel", description: "Start your day with a meal" },
+                        { time: "10:30 AM", name: "Explore local area", description: "Discover hidden gems" },
+                        { time: "01:00 PM", name: "Lunch at recommended restaurant", description: "Try local cuisine" },
+                        { time: "03:00 PM", name: "Visit popular attraction", description: "See top sights" },
+                        { time: "07:00 PM", name: "Dinner and relaxation", description: "Unwind after a day of exploration" }
+                    ]
+                };
+                
+                const dayElement = document.createElement('div');
+                dayElement.className = 'itinerary-day';
+                
+                let activitiesHTML = '';
+                dayData.activities.forEach(activity => {
+                    activitiesHTML += `
+                        <div class="activity">
+                            <div class="activity-time">${activity.time}</div>
+                            <div>
+                                <h4>${activity.name}</h4>
+                                <p>${activity.description}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                dayElement.innerHTML = `
+                    <h3 class="day-title">Day ${dayData.day}</h3>
+                    ${activitiesHTML}
+                `;
+                
+                itineraryDays.appendChild(dayElement);
+            }
+        }
+
+        // Update expense form with traveler names
+        function updateExpenseForm() {
+            const numPeople = parseInt(peopleInput.value) || 0;
+            
+            // Clear existing options
+            expensePaidBy.innerHTML = '';
+            expenseSplit.innerHTML = '';
+            
+            for (let i = 1; i <= numPeople; i++) {
+                const travelerName = document.getElementById(`traveler-${i}`).value || `Traveler ${i}`;
+                
+                // Add to "Paid By" dropdown
+                const paidByOption = document.createElement('option');
+                paidByOption.value = travelerName;
+                paidByOption.textContent = travelerName;
+                expensePaidBy.appendChild(paidByOption);
+                
+                // Add to "Split Between" checkboxes
+                const splitDiv = document.createElement('div');
+                splitDiv.style.display = 'flex';
+                splitDiv.style.alignItems = 'center';
+                splitDiv.style.gap = '10px';
+                splitDiv.style.marginBottom = '10px';
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.id = `split-${i}`;
+                checkbox.value = travelerName;
+                checkbox.checked = true;
+                
+                const label = document.createElement('label');
+                label.htmlFor = `split-${i}`;
+                label.textContent = travelerName;
+                label.style.marginBottom = '0';
+                
+                splitDiv.appendChild(checkbox);
+                splitDiv.appendChild(label);
+                expenseSplit.appendChild(splitDiv);
+            }
+        }
+
+        // Add expense to the list
+        function addExpense() {
+            const description = document.getElementById('expense-description').value;
+            const amount = parseFloat(document.getElementById('expense-amount').value);
+            const currency = document.getElementById('expense-currency').value;
+            const paidBy = document.getElementById('expense-paidby').value;
+            
+            if (!description || !amount || !paidBy) {
+                alert('Please fill in all expense details');
+                return;
+            }
+            
+            // Get selected travelers for splitting
+            const splitCheckboxes = expenseSplit.querySelectorAll('input[type="checkbox"]:checked');
+            const splitBetween = Array.from(splitCheckboxes).map(cb => cb.value);
+            
+            if (splitBetween.length === 0) {
+                alert('Please select at least one traveler to split the expense with');
+                return;
+            }
+            
+            const splitAmount = (amount / splitBetween.length).toFixed(2);
+            
+            // Create split details HTML
+            let splitDetailsHTML = '<div class="split-details">';
+            splitDetailsHTML += '<div class="split-title">Split Details:</div>';
+            
+            splitBetween.forEach(person => {
+                if (person !== paidBy) {
+                    splitDetailsHTML += `
+                        <div class="split-item">
+                            <span>${person} owes ${paidBy}:</span>
+                            <span>${currency} ${splitAmount}</span>
+                        </div>
+                    `;
+                }
+            });
+            
+            splitDetailsHTML += '</div>';
+            
+            // Create expense element
+            const expenseElement = document.createElement('div');
+            expenseElement.className = 'expense-item';
+            expenseElement.innerHTML = `
+                <div class="expense-details">
+                    <h4>${description}</h4>
+                    <p>Paid by: ${paidBy}</p>
+                    <p class="expense-split">Split between: ${splitBetween.join(', ')}</p>
+                    ${splitDetailsHTML}
+                </div>
+                <div class="expense-amount">${currency} ${amount.toFixed(2)}</div>
+            `;
+            
+            expenseList.appendChild(expenseElement);
+            
+            // Update total
+            const currentTotal = parseFloat(totalAmount.textContent.replace('$', '')) || 0;
+            totalAmount.textContent = `$${(currentTotal + amount).toFixed(2)}`;
+            
+            // Reset form
+            document.getElementById('expense-form').reset();
+            
+            // Re-check all checkboxes
+            expenseSplit.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                cb.checked = true;
+            });
+        }
+
+        // Convert currency
+        function convertCurrency() {
+            const amount = parseFloat(document.getElementById('amount').value);
+            const fromCurrency = document.getElementById('from-currency').value;
+            const toCurrency = document.getElementById('to-currency').value;
+            
+            if (!amount) {
+                alert('Please enter an amount to convert');
+                return;
+            }
+            
+            let convertedAmount;
+            
+            if (fromCurrency === toCurrency) {
+                convertedAmount = amount;
+            } else {
+                convertedAmount = amount * exchangeRates[fromCurrency][toCurrency];
+            }
+            
+            conversionResult.innerHTML = `
+                ${amount} ${fromCurrency} = <br>
+                <span style="color: var(--secondary);">${convertedAmount.toFixed(2)} ${toCurrency}</span>
+            `;
+        }
+
+        // Export to PDF - FIXED VERSION
+        function exportToPdf() {
+            try {
+                // Check if jsPDF is available
+                if (typeof jspdf === 'undefined') {
+                    alert('PDF library not loaded. Please refresh the page and try again.');
+                    return;
+                }
+
+                // Create a new jsPDF instance
+                const doc = new jspdf.jsPDF();
+                
+                // Set initial y position
+                let yPosition = 20;
+                
+                // Add title
+                doc.setFontSize(20);
+                doc.setTextColor(37, 14, 44);
+                doc.text('Tripwise Planner - Trip Itinerary', 20, yPosition);
+                yPosition += 15;
+                
+                // Add trip summary
+                doc.setFontSize(12);
+                doc.text(`Destination: ${document.getElementById('summary-destination').textContent}`, 20, yPosition);
+                yPosition += 7;
+                doc.text(`Duration: ${document.getElementById('summary-days').textContent} days`, 20, yPosition);
+                yPosition += 7;
+                doc.text(`Travelers: ${document.getElementById('summary-people').textContent} people`, 20, yPosition);
+                yPosition += 7;
+                doc.text(`Budget: ${document.getElementById('summary-budget').textContent}`, 20, yPosition);
+                yPosition += 7;
+                doc.text(`Estimated Cost: ${document.getElementById('summary-cost').textContent}`, 20, yPosition);
+                yPosition += 15;
+                
+                // Add itinerary section header
+                doc.setFontSize(16);
+                doc.setTextColor(157, 133, 182);
+                doc.text('Daily Itinerary', 20, yPosition);
+                yPosition += 10;
+                
+                // Add itinerary days
+                const itineraryDays = document.getElementById('itinerary-days');
+                if (itineraryDays && itineraryDays.children.length > 0) {
+                    for (let i = 0; i < itineraryDays.children.length; i++) {
+                        const day = itineraryDays.children[i];
+                        
+                        // Check if we need a new page
+                        if (yPosition > 250) {
+                            doc.addPage();
+                            yPosition = 20;
+                        }
+                        
+                        // Add day title
+                        const dayTitle = day.querySelector('.day-title');
+                        if (dayTitle) {
+                            doc.setFontSize(14);
+                            doc.setTextColor(157, 133, 182);
+                            doc.text(dayTitle.textContent, 20, yPosition);
+                            yPosition += 8;
+                        }
+                        
+                        // Add activities
+                        const activities = day.querySelectorAll('.activity');
+                        activities.forEach(activity => {
+                            // Check if we need a new page
+                            if (yPosition > 270) {
+                                doc.addPage();
+                                yPosition = 20;
+                            }
+                            
+                            const time = activity.querySelector('.activity-time');
+                            const name = activity.querySelector('h4');
+                            const description = activity.querySelector('p');
+                            
+                            if (time && name) {
+                                doc.setFontSize(10);
+                                doc.setTextColor(37, 14, 44);
+                                
+                                // Activity time and name
+                                doc.text(`${time.textContent} - ${name.textContent}`, 25, yPosition);
+                                yPosition += 5;
+                                
+                                // Activity description
+                                if (description && description.textContent.trim()) {
+                                    const lines = doc.splitTextToSize(description.textContent, 160);
+                                    doc.text(lines, 30, yPosition);
+                                    yPosition += (lines.length * 5) + 2;
+                                } else {
+                                    yPosition += 2;
+                                }
+                            }
+                        });
+                        
+                        yPosition += 5;
+                    }
+                } else {
+                    doc.setFontSize(10);
+                    doc.setTextColor(100, 100, 100);
+                    doc.text('No itinerary generated yet.', 20, yPosition);
+                    yPosition += 10;
+                }
+                
+                // Add expenses section if available
+                const expenseItems = document.querySelectorAll('.expense-item');
+                if (expenseItems.length > 0) {
+                    // Check if we need a new page
+                    if (yPosition > 200) {
+                        doc.addPage();
+                        yPosition = 20;
+                    }
+                    
+                    // Add expenses title
+                    doc.setFontSize(16);
+                    doc.setTextColor(157, 133, 182);
+                    doc.text('Expense Summary', 20, yPosition);
+                    yPosition += 10;
+                    
+                    // Add total
+                    doc.setFontSize(12);
+                    doc.setTextColor(37, 14, 44);
+                    const totalElement = document.getElementById('total-amount');
+                    if (totalElement) {
+                        doc.text(`Total Expenses: ${totalElement.textContent}`, 20, yPosition);
+                        yPosition += 8;
+                    }
+                    
+                    // Add individual expenses
+                    expenseItems.forEach(expense => {
+                        // Check if we need a new page
+                        if (yPosition > 270) {
+                            doc.addPage();
+                            yPosition = 20;
+                        }
+                        
+                        const description = expense.querySelector('h4');
+                        const amount = expense.querySelector('.expense-amount');
+                        const paidBy = expense.querySelector('p');
+                        
+                        if (description && amount && paidBy) {
+                            doc.setFontSize(10);
+                            doc.text(`${description.textContent}: ${amount.textContent}`, 25, yPosition);
+                            yPosition += 5;
+                            doc.text(paidBy.textContent, 30, yPosition);
+                            yPosition += 6;
+                        }
+                    });
+                }
+                
+                // Add footer to all pages
+                const pageCount = doc.internal.getNumberOfPages();
+                for (let i = 1; i <= pageCount; i++) {
+                    doc.setPage(i);
+                    doc.setFontSize(8);
+                    doc.setTextColor(150, 150, 150);
+                    doc.text('Generated by Tripwise Planner', 20, 285);
+                    doc.text(`Page ${i} of ${pageCount}`, 180, 285);
+                }
+                
+                // Save the PDF
+                const destination = document.getElementById('summary-destination').textContent || 'MyTrip';
+                const fileName = `Tripwise_${destination.replace(/\s+/g, '_')}_Itinerary.pdf`;
+                doc.save(fileName);
+                
+                // Show success message
+                setTimeout(() => {
+                    alert('✅ PDF successfully downloaded! Check your downloads folder for: ' + fileName);
+                }, 500);
+                
+            } catch (error) {
+                console.error('PDF Generation Error:', error);
+                alert('Sorry, there was an error generating the PDF. Please make sure you have an itinerary generated first.');
+            }
+        }
+
+        // Initialize the page with some default values
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set some default values for demo purposes
+            document.getElementById('destination').value = 'paris';
+            document.getElementById('days').value = '5';
+            document.getElementById('people').value = '4';
+            document.getElementById('budget').value = 'midrange';
+            
+            // Trigger the people input handler to show traveler fields
+            handlePeopleInput();
+            
+            // Set default traveler names
+            document.getElementById('traveler-1').value = 'Alex';
+            document.getElementById('traveler-2').value = 'Sam';
+            document.getElementById('traveler-3').value = 'Jordan';
+            document.getElementById('traveler-4').value = 'Taylor';
+            
+            // Do an initial currency conversion
+            convertCurrency();
+        });
+    </script>
+</body>
+</html>
